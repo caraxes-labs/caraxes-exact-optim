@@ -1,0 +1,116 @@
+{
+  "product": "Caraxes Exact 6.03125 B/p Optimizer (2.65x Live VRAM / 1.99x Canonical Checkpoints) & Two-Phase Hardware DVFS",
+  "receipt_sha256_anchors_full": {
+    "two_phase_dvfs_and_1000step_file_sha256": "54c8da5db25d3ecb8174dd138c28ae951228f0ac21611265f4d04b522f42f37d",
+    "two_phase_dvfs_and_1000step_inner_id": "e35cb554110f9e4a",
+    "real_llm_14b_7b_finetune_file_sha256": "9b28990fc1718d6478ebabdb9fe3eb51d0ce9018e90b4884b605b7f57382aa0c",
+    "real_llm_14b_7b_finetune_inner_sha256": "2fe328cf8aa8981b5f509decaaba5ccae24db782020b800491571e781a5d3e48",
+    "unified_blackwell_pcie_dma_and_16gib_restore_file_sha256": "e627d831df3a4b67c8c7f8de9231045121cd1323baacf0218f3bccce66fe1b20",
+    "unified_blackwell_pcie_dma_and_16gib_restore_inner_id": "44f9e2435549fcda"
+  },
+  "receipt_provenance_note": "Full 64-char SHA-256 hashes anchor the three signed physical Blackwell JSON logs (multi-module hardware suite; raw unredacted receipts supplied in evaluation data room).",
+  "utc_timestamp": "2026-12-07T19:01:48Z",
+  "honest_maturity": "TRL 3-4 (Single-GPU Physical Blackwell Silicon; Multi-Node GB200 NVL72 & 30B-70B Eval NLL Under Cluster Pilot)",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "compute_capability": "sm_120",
+    "vram_gib": 94.97,
+    "nvml_orig_cap_w": 600.0,
+    "nvml_vbios_min_limit_w": 300.0,
+    "nvml_set_cap_allowed": true,
+    "nvml_locked_clocks_allowed": true,
+    "nvml_min_supported_sm_mhz": 180
+  },
+  "real_llm_benchmarks_qwen25": {
+    "scope_note": "Full-parameter fine-tuning (100% of weights updated, NOT LoRA) on 1x 94.97 GiB GPU.",
+    "flashoptim_32bit_note": "FlashOptim was benchmarked in its default master_weight_bits=24 configuration; FlashOptim also supports master_weight_bits=32 (6 B/p weights+states / 8 B/p with grad buffer), which restores low-LR precision but still lacks hypot |g|=1e25 overflow immunity, Weyl-QMC stochastic rounding over 999 moment readbacks, and C-ABI SHA-256 UPS evacuation.",
+    "qwen25_14b_full_param_single_gpu_94_97gib": {
+      "pytorch_bf16_adamw": {
+        "oom": true
+      },
+      "bitsandbytes_8bit_adamw": {
+        "peak_vram_gib": 83.032,
+        "tokens_per_sec": 1024.9,
+        "loss_final": 0.01009
+      },
+      "flashoptim_adamw_default_24bit": {
+        "peak_vram_gib": 75.161,
+        "tokens_per_sec": 1428.5,
+        "loss_final": 0.00815
+      },
+      "caraxes_6_03125_bp": {
+        "peak_vram_gib": 87.627,
+        "tokens_per_sec": 1239.6,
+        "speedup_vs_bitsandbytes_pct": 20.9,
+        "loss_final": 0.00967
+      }
+    },
+    "qwen25_7b_low_lr_5e6_real_weight_survival_pct": {
+      "pytorch_bf16_adamw": 5.35,
+      "bitsandbytes_8bit_adamw": 5.04,
+      "flashoptim_adamw_default_24bit": 84.61,
+      "caraxes_6_03125_bp": 99.98
+    }
+  },
+  "live_1000step_quantized_moment_convergence": {
+    "actual_bytes_per_param": 6.03125,
+    "quantized_moment_vram_readbacks": 999,
+    "condition_number_kappa": 10000.0,
+    "noiseless_sr_rel_l2_vs_fp32": 2.8588349818078487e-05,
+    "noiseless_rne_rel_l2_vs_fp32": 0.00011752269847563905,
+    "noiseless_sr_improvement_over_rne_x": 4.11,
+    "stochastic_noise005_sr_rel_l2_vs_fp32": 0.0006976116213969981,
+    "stochastic_noise005_sr_improvement_over_rne_x": 4.49,
+    "low_lr_5e6_1000step_caraxes_alive_pct": 100.0,
+    "low_lr_5e6_1000step_caraxes_rel_l2_vs_fp32": 6.683563005235156e-07,
+    "low_lr_5e6_1000step_naive_bf16_alive_pct": 0.0,
+    "spike_1e25_fp32_and_8bit_g2_inf_pct": 100.0,
+    "spike_1e25_caraxes_nonfinite": 0,
+    "cold_256m_step_ms_after_304mib_l2_flush": 3.331,
+    "cold_256m_phys_rw_gbs": 1133.3
+  },
+  "live_two_phase_hardware_dvfs": {
+    "samples_recorded": 1410,
+    "phase1_compute_duty_cycle_pct": 100.0,
+    "phase1_sw_pwm_pulsing_pct": 0.0,
+    "full_load_w": 599.93,
+    "full_load_sm_mhz": 2189.0,
+    "full_load_tflops": 406.81,
+    "full_load_tflops_per_w": 0.6781,
+    "phase1_dvfs_w": 299.95,
+    "phase1_dvfs_sm_mhz": 1432.0,
+    "phase1_dvfs_tflops": 266.43,
+    "phase1_dvfs_tflops_per_w": 0.8882,
+    "phase1_efficiency_gain_pct": 31.0,
+    "phase1_power_shed_pct": 50.0,
+    "phase1_compute_retained_pct": 65.5,
+    "phase2_locked_clock_deep_hold_w": 52.53,
+    "phase2_locked_clock_sm_mhz": 180.0,
+    "phase2_locked_clock_max_sm_mhz": 180,
+    "total_two_phase_power_shed_pct": 91.24,
+    "resumed_full_w": 599.98,
+    "resumed_full_sm_mhz": 2158.5,
+    "resumed_full_tflops": 402.04
+  },
+  "three_tier_evacuation_5b_rank": {
+    "accounting_note": "Standard mixed-precision AdamW holds 16 B/p in live VRAM (2B BF16 w + 2B BF16 g + 12B FP32 master/m/v = 74.51 GiB = 2.65x vs Caraxes), whereas canonical checkpoints written to PCIe/network/disk omit grads and BF16 duplicates: 12 B/p (55.88 GiB = 1.99x vs Caraxes 28.09 GiB).",
+    "rank_5b_caraxes_6bp_gib": 28.09,
+    "rank_5b_canonical_ckpt_12bp_gib": 55.88,
+    "rank_5b_live_vram_16bp_gib": 74.51,
+    "live_vram_compaction_ratio_x": 2.6528,
+    "canonical_ckpt_compaction_ratio_x": 1.9896,
+    "tier1_measured_pcie_56_41gbs_s": {
+      "caraxes_6bp": 0.53,
+      "canonical_12bp_ckpt": 1.06
+    },
+    "tier2_nvl72_storm_1gbs_rank_analytical_s": {
+      "caraxes_6bp": 30.16,
+      "canonical_12bp_ckpt": 60.0
+    },
+    "tier3_measured_throttled_vm_fsync_0_33gbs_s": {
+      "caraxes_6bp": 90.97,
+      "canonical_12bp_ckpt": 180.99
+    },
+    "full_16gib_zero_wipe_streaming_sha256_match": true
+  }
+}
