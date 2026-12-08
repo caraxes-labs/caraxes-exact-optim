@@ -1,5 +1,5 @@
 {
-  "product": "Caraxes Exact 6.03125 B/p Optimizer (2.65x Live VRAM / 1.99x Canonical Checkpoints) & Two-Phase Hardware DVFS",
+  "product": "Caraxes 6.03125 B/p Optimizer, Checkpoint Compaction & Phase-Aware NVML Control",
   "receipt_sha256_anchors_full": {
     "two_phase_dvfs_and_1000step_file_sha256": "54c8da5db25d3ecb8174dd138c28ae951228f0ac21611265f4d04b522f42f37d",
     "two_phase_dvfs_and_1000step_inner_id": "e35cb554110f9e4a",
@@ -8,9 +8,8 @@
     "unified_blackwell_pcie_dma_and_16gib_restore_file_sha256": "e627d831df3a4b67c8c7f8de9231045121cd1323baacf0218f3bccce66fe1b20",
     "unified_blackwell_pcie_dma_and_16gib_restore_inner_id": "44f9e2435549fcda"
   },
-  "receipt_provenance_note": "Full 64-char SHA-256 hashes anchor the three signed physical Blackwell JSON logs (multi-module hardware suite; raw unredacted receipts supplied in evaluation data room).",
+  "receipt_provenance_note": "Full 64-char SHA-256 hashes anchor the three raw physical Blackwell JSON logs (unredacted logs supplied during pilot evaluation).",
   "utc_timestamp": "2026-12-07T19:01:48Z",
-  "honest_maturity": "TRL 3-4 (Single-GPU Physical Blackwell Silicon; Multi-Node GB200 NVL72 & 30B-70B Eval NLL Under Cluster Pilot)",
   "hardware": {
     "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
     "compute_capability": "sm_120",
@@ -112,5 +111,6 @@
       "canonical_12bp_ckpt": 180.99
     },
     "full_16gib_zero_wipe_streaming_sha256_match": true
-  }
+  },
+  "maturity": "TRL 3-4 (Single-GPU Physical Blackwell Silicon; Multi-Node GB200 NVL72 & 30B-70B Eval NLL Under Cluster Pilot)"
 }
