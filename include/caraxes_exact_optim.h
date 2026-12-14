@@ -1,3 +1,4 @@
+/* Public C-ABI GPU interface header. */
 #ifndef CARAXES_EXACT_OPTIM_H
 #define CARAXES_EXACT_OPTIM_H
 
@@ -19,10 +20,16 @@ typedef enum {
     CARAXES_OPTIM_ERR_LICENSE = -4
 } caraxes_optim_status_t;
 
+typedef enum {
+    CARAXES_NVML_PHASE_FULL_LOAD = 0,
+    CARAXES_NVML_PHASE_POWER_CAP = 1,
+    CARAXES_NVML_PHASE_LOCKED_CLOCK_HOLD = 2
+} caraxes_nvml_phase_t;
+
 typedef struct {
     int32_t device_id;
-    uint32_t ups_window_ms;   /* Sub-second UPS / checkpoint evacuation deadline in milliseconds. */
-    uint32_t dvfs_min_cap_w;  /* Hardware NVML power cap floor in watts (e.g., 300 W). */
+    uint32_t ups_window_ms;   /* Sub-second checkpoint evacuation deadline in milliseconds. */
+    uint32_t nvml_power_cap_w;/* NVML software power cap floor in watts (e.g., 300 W). */
     uint32_t flags;
 } caraxes_optim_config_t;
 
@@ -43,10 +50,11 @@ caraxes_optim_status_t caraxes_optim_create(
 void caraxes_optim_destroy(caraxes_optim_ctx_t *ctx);
 
 /*
- * Computes exact compacted optimizer state footprint for 6.03125 B/param
+ * Computes exact compacted weight+state footprint for 6.03125 B/param
  * (193/32 B/param = 4 B lossless FP32 split master + 2.03125 B quantized moments):
- *   - 2.65x smaller than standard 16 B/param live mixed-precision AdamW VRAM (weights+grads+states)
- *   - 1.99x smaller than canonical 12 B/param AdamW checkpoints (FP32 master + m + v on disk/fabric)
+ *   - 1.99x smaller than 16 B/param live training VRAM when including persistent 2 B/p BF16 grads (8.03125 vs 16 B/p)
+ *   - 2.32x smaller than 14 B/param persistent weights+states without gradients (6.03125 vs 14 B/p)
+ *   - 1.99x smaller than canonical 12 B/param AdamW checkpoints on disk/fabric (6.03125 vs 12 B/p)
  */
 caraxes_optim_status_t caraxes_optim_estimate_bytes(
     uint64_t param_count,
@@ -54,9 +62,36 @@ caraxes_optim_status_t caraxes_optim_estimate_bytes(
 );
 
 /*
+ * Executes one fused 6.03125 B/param lossless-FP32-master AdamW step with
+ * hypotf sqrt(v) update and block-256 Weyl-QMC stochastic rounding on moments.
+ */
+caraxes_optim_status_t caraxes_optim_step_6bp(
+    caraxes_optim_ctx_t *ctx,
+    void *d_packed_state,
+    const uint16_t *d_grads_bf16,
+    uint64_t param_count,
+    float lr,
+    float beta1,
+    float beta2,
+    float weight_decay,
+    float eps,
+    uint32_t step_index,
+    void *cuda_stream
+);
+
+/*
+ * Applies a phase-aware NVML power-cap or locked-clock state (programmatic equivalent
+ * of `nvidia-smi -pl` / `nvidia-smi -lgc`, synchronized to training/checkpoint phases).
+ */
+caraxes_optim_status_t caraxes_optim_set_nvml_phase(
+    caraxes_optim_ctx_t *ctx,
+    caraxes_nvml_phase_t phase,
+    uint32_t limit_value
+);
+
+/*
  * Evacuates compacted 6.03125 B/param GPU optimizer state to pinned host / durable storage
- * within the configured `ups_window_ms` deadline (fails closed with
- * CARAXES_OPTIM_ERR_DEADLINE_EXCEEDED if elapsed or projected time exceeds `ups_window_ms`)
+ * within `ups_window_ms` (fails closed with CARAXES_OPTIM_ERR_DEADLINE_EXCEEDED if exceeded)
  * and emits a 64-byte SHA-256 receipt.
  */
 caraxes_optim_status_t caraxes_optim_evacuate_6bp(

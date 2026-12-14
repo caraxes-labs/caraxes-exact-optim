@@ -2,7 +2,7 @@
 """
 C-ABI Header & Struct Layout Verification for Caraxes Exact Optimizer.
 
-Without `--lib`: verifies ONLY C-ABI header declarations, status codes, and 64-bit
+Without `--lib`: verifies ONLY C-ABI header declarations, status/phase enums, and 64-bit
 `ctypes.sizeof` / field offsets (`caraxes_optim_config_t` = 16 B, `caraxes_ckpt_receipt_t` = 64 B).
 No optimizer step or checkpoint evacuation is simulated in Python. Pass
 `--lib /path/to/libcaraxes_exact_optim.so` to execute live C-ABI contract checks.
@@ -27,7 +27,7 @@ class CaraxesOptimConfig(ctypes.Structure):
     _fields_ = [
         ("device_id", ctypes.c_int32),
         ("ups_window_ms", ctypes.c_uint32),
-        ("dvfs_min_cap_w", ctypes.c_uint32),
+        ("nvml_power_cap_w", ctypes.c_uint32),
         ("flags", ctypes.c_uint32),
     ]
 
@@ -45,25 +45,34 @@ class CaraxesCkptReceipt(ctypes.Structure):
 
 def verify_header_and_alignment() -> dict:
     text = HEADER.read_text(encoding="utf-8")
-    for sym in (
-        "ups_window_ms",
+    for fn_sym in (
         "caraxes_optim_create",
         "caraxes_optim_destroy",
         "caraxes_optim_estimate_bytes",
+        "caraxes_optim_step_6bp",
+        "caraxes_optim_set_nvml_phase",
         "caraxes_optim_evacuate_6bp",
         "caraxes_optim_restore_verify",
-        "CARAXES_OPTIM_OK = 0",
-        "CARAXES_OPTIM_ERR_INVALID_ARG = -1",
-        "CARAXES_OPTIM_ERR_DEADLINE_EXCEEDED = -2",
-        "CARAXES_OPTIM_ERR_CHECKSUM_MISMATCH = -3",
-        "CARAXES_OPTIM_ERR_LICENSE = -4",
     ):
-        assert sym in text, f"Missing declaration in header: {sym}"
+        assert re.search(rf"\b{fn_sym}\s*\(", text), f"Missing C-ABI function in header: {fn_sym}"
+    for field_sym in ("ups_window_ms", "nvml_power_cap_w"):
+        assert re.search(rf"\b{field_sym}\b", text), f"Missing struct field in header: {field_sym}"
+    for enum_name, enum_val in (
+        ("CARAXES_OPTIM_OK", 0),
+        ("CARAXES_OPTIM_ERR_INVALID_ARG", -1),
+        ("CARAXES_OPTIM_ERR_DEADLINE_EXCEEDED", -2),
+        ("CARAXES_OPTIM_ERR_CHECKSUM_MISMATCH", -3),
+        ("CARAXES_OPTIM_ERR_LICENSE", -4),
+        ("CARAXES_NVML_PHASE_FULL_LOAD", 0),
+        ("CARAXES_NVML_PHASE_POWER_CAP", 1),
+        ("CARAXES_NVML_PHASE_LOCKED_CLOCK_HOLD", 2),
+    ):
+        assert re.search(rf"\b{enum_name}\s*=\s*{enum_val}\b", text), f"Enum mismatch in header: {enum_name}={enum_val}"
 
     assert ctypes.sizeof(CaraxesOptimConfig) == 16
     assert CaraxesOptimConfig.device_id.offset == 0
     assert CaraxesOptimConfig.ups_window_ms.offset == 4
-    assert CaraxesOptimConfig.dvfs_min_cap_w.offset == 8
+    assert CaraxesOptimConfig.nvml_power_cap_w.offset == 8
     assert CaraxesOptimConfig.flags.offset == 12
 
     assert ctypes.sizeof(CaraxesCkptReceipt) == 64

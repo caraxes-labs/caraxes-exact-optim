@@ -1,0 +1,135 @@
+{
+  "product": "Caraxes 6.03125 B/p Optimizer (sm_80 5-Arm Evaluation vs FlashOptim 32-bit)",
+  "hardware": {
+    "bitsandbytes_version": "0.51.0",
+    "flashoptim_version": "0.1.4",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "nvcc": "Build cuda_13.0.r13.0/compiler.36424714_0",
+    "ptxas_max_spill_bytes": 0,
+    "sm_arch": "sm_80",
+    "torch_version": "2.14.1+cu130"
+  },
+  "scope_note": "Isolated-subprocess 8-step synthetic-token throughput, peak VRAM, and LR=5e-6 weight-activation benchmark on full-parameter Qwen/Qwen2.5-7B (multi-thousand-step real-corpus validation NLL pending).",
+  "caraxes_6bp_256m_cold_step_sm80": {
+    "cold_step_ms": 5.032,
+    "phys_rw_gbs": 750.2,
+    "pct_of_measured_copy": 44.1,
+    "l2_flush_mib": 320.0,
+    "ptxas_spill_bytes": 0
+  },
+  "qwen25_7b_full_param_a100_80gb": {
+    "pytorch_bf16_adamw": {
+      "arm": "pytorch_bf16_adamw",
+      "loss_final": 10.58891,
+      "lr5e6_moved_bf16_pct": 1.16,
+      "lr5e6_moved_master_pct": 1.16,
+      "oom": false,
+      "peak_vram_gib": 71.403,
+      "status": "OK",
+      "tokens_per_sec": 1907.7,
+      "total_params": 7615616512
+    },
+    "bitsandbytes_8bit": {
+      "arm": "bitsandbytes_8bit",
+      "loss_final": 10.58887,
+      "lr5e6_moved_bf16_pct": 1.17,
+      "lr5e6_moved_master_pct": 1.17,
+      "oom": false,
+      "peak_vram_gib": 43.176,
+      "status": "OK",
+      "tokens_per_sec": 1671.9,
+      "total_params": 7615616512
+    },
+    "flashoptim_24bit": {
+      "arm": "flashoptim_24bit",
+      "loss_final": 9.44984,
+      "lr5e6_moved_bf16_pct": 4.9,
+      "lr5e6_moved_master_pct": 9.49,
+      "oom": false,
+      "peak_vram_gib": 51.444,
+      "status": "OK",
+      "tokens_per_sec": 2247.0,
+      "total_params": 7615616512
+    },
+    "flashoptim_32bit": {
+      "arm": "flashoptim_32bit",
+      "loss_step1": 11.48848,
+      "loss_step8": 9.44932,
+      "lr5e6_moved_bf16_pct": 4.92,
+      "lr5e6_moved_master_pct": 99.21,
+      "peak_vram_gib": 58.045,
+      "status": "OK",
+      "tokens_per_sec": 2239.5,
+      "total_params": 7615616512
+    },
+    "caraxes_6bp_nearest": {
+      "arm": "caraxes_6bp_nearest",
+      "loss_step1": 11.48848,
+      "loss_step8": 9.45735,
+      "lr5e6_moved_bf16_pct": 4.9,
+      "lr5e6_moved_master_pct": 100.0,
+      "peak_vram_gib": 57.378,
+      "status": "OK",
+      "tokens_per_sec": 2184.3,
+      "total_params": 7615616512
+    }
+  },
+  "unclipped_1e25_spike_nonfinite_test_5arm": {
+    "math_caveat": "Tests intermediate g^2 FP32 Inf/NaN traps under an unclipped |g_1|=1e25 spike followed by g_2=1.0 (lr=1e-2). In Caraxes, hypotf keeps both state and weights finite (0% Inf/NaN); Step-2 movement reflects beta1 momentum from g_1, and standard AdamW beta2=0.999 decay on sqrt(v) still requires clip_grad_norm_ in production training.",
+    "arms": {
+      "bitsandbytes_8bit": {
+        "step1_corrupted_state_tensors": [
+          "absmax2:100.0%"
+        ],
+        "step1_opt_state_inf_or_nan_pct": 100.0,
+        "step1_weight_nonfinite_pct": 0.0,
+        "step2_mean_abs_delta": null,
+        "step2_permanently_frozen_or_nan_pct": 100.0,
+        "step2_post_spike_recovered_alive_pct": 0.0,
+        "step2_weight_nonfinite_pct": 100.0
+      },
+      "caraxes_6bp_nearest": {
+        "step1_corrupted_state_tensors": [],
+        "step1_opt_state_inf_or_nan_pct": 0.0,
+        "step1_weight_nonfinite_pct": 0.0,
+        "step2_mean_abs_delta": 0.003906,
+        "step2_permanently_frozen_or_nan_pct": 0.0,
+        "step2_post_spike_recovered_alive_pct": 100.0,
+        "step2_weight_nonfinite_pct": 0.0
+      },
+      "flashoptim_24bit": {
+        "step1_corrupted_state_tensors": [],
+        "step1_opt_state_inf_or_nan_pct": 0.0,
+        "step1_weight_nonfinite_pct": 0.0,
+        "step2_mean_abs_delta": null,
+        "step2_permanently_frozen_or_nan_pct": 100.0,
+        "step2_post_spike_recovered_alive_pct": 0.0,
+        "step2_weight_nonfinite_pct": 100.0
+      },
+      "flashoptim_32bit": {
+        "step1_corrupted_state_tensors": [],
+        "step1_opt_state_inf_or_nan_pct": 0.0,
+        "step1_weight_nonfinite_pct": 0.0,
+        "step2_mean_abs_delta": null,
+        "step2_permanently_frozen_or_nan_pct": 100.0,
+        "step2_post_spike_recovered_alive_pct": 0.0,
+        "step2_weight_nonfinite_pct": 100.0
+      },
+      "pytorch_bf16_adamw": {
+        "step1_corrupted_state_tensors": [
+          "exp_avg_sq:100.0%"
+        ],
+        "step1_opt_state_inf_or_nan_pct": 100.0,
+        "step1_weight_nonfinite_pct": 0.0,
+        "step2_mean_abs_delta": 0.0,
+        "step2_permanently_frozen_or_nan_pct": 100.0,
+        "step2_post_spike_recovered_alive_pct": 0.0,
+        "step2_weight_nonfinite_pct": 0.0
+      }
+    }
+  },
+  "source_run_sha256_anchors": {
+    "all4_5arm_run": "eb2e82962b229913d3dbe5cb4b9179fd2fa9cc309f47c25eeefb061faa65d9a9",
+    "nearest_split_and_spike_test": "fdd9f716c7f9134e4927b5f86f912bb2ec8504e04d6deb060fdcf387b213763d"
+  }
+}
